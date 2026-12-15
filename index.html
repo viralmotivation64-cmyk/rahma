@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>وردة رحمة</title>
+<meta name="claude:search" content="وردة ثلاثية الأبعاد مصنوعة من آلاف كلمات الحب بأكثر من ثمانين لغة، من العربية والأمازيغية إلى اليابانية والسواحيلية، مثل «I love you Rahma» و«Je t’aime» و«أحبكِ». تنبت ساق خضراء ثم تتفتح الوردة والكاميرا تقترب من بتلاتها، وتعبر كلمات كبيرة الشاشة، وتنتهي بعبارة حب. اسحب لتدوير الوردة، والمس الوردة لتتناثر كلماتها ثم تعود، مع موسيقى رومانسية هادئة في الخلفية. سماء ليلية وردية وذهبية." />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { box-sizing:border-box; color-scheme:dark; --ink:#fff0f6; --soft:rgba(255,238,245,.62); --rose:#ff8fb1; --bg:#070512;
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+  html { scroll-padding-top:env(safe-area-inset-top,0px); height:100%; background:var(--bg); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { height:100%; overflow:hidden; background:radial-gradient(ellipse at 50% 40%, #1b1034 0%, #0a0719 55%, #04030a 100%);
+    color:var(--ink); font-family:'Tajawal',sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  .snd { position:fixed; top:calc(env(safe-area-inset-top,0px) + 14px); right:16px; z-index:5; width:40px; height:40px; border-radius:50%; border:1px solid rgba(255,214,231,.28);
+    background:rgba(255,255,255,.07); color:var(--ink); font-size:1.1rem; cursor:pointer; backdrop-filter:blur(6px); opacity:0; pointer-events:none; transition:opacity 1.2s ease; }
+  .snd.on { opacity:1; pointer-events:auto; }
+  .caption { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom,0px) + 72px); width:min(90vw,620px);
+    text-align:center; font-family:'Amiri',serif; font-weight:700; font-size:clamp(1.12rem,4.3vw,1.7rem); line-height:1.9;
+    text-shadow:0 0 22px rgba(255,120,175,.75); opacity:0; transition:opacity .9s ease; pointer-events:none; }
+  .love { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom,0px) + 168px); width:92vw; text-align:center;
+    font-family:'Amiri',serif; font-weight:700; font-size:clamp(2rem,9.5vw,3.4rem); color:#ffe9b8; line-height:1.3;
+    text-shadow:0 0 26px rgba(255,150,90,.55), 0 0 44px rgba(255,100,160,.55); opacity:0; transition:opacity .8s ease; pointer-events:none; }
+  .caption.on, .love.on { opacity:1; }
+  .hint { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom,0px) + 26px); font-size:.82rem; color:var(--soft);
+    opacity:0; transition:opacity 1.4s ease; pointer-events:none; }
+  .replay { position:fixed; top:calc(env(safe-area-inset-top,0px) + 16px); left:16px; z-index:5; background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,214,231,.28); color:var(--ink); padding:6px 14px; border-radius:999px; font:inherit; font-size:.8rem; cursor:pointer;
+    opacity:0; pointer-events:none; transition:opacity 1.4s ease, background .25s ease; backdrop-filter:blur(6px); }
+  .hint.on, .replay.on { opacity:1; }
+  .replay.on { pointer-events:auto; }
+  .replay:hover { background:rgba(255,165,210,.2); }
+  button:focus-visible { outline:2px solid var(--rose); outline-offset:3px; }
+  .intro { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center;
+    background:radial-gradient(circle at center, rgba(10,7,25,.35), rgba(4,3,10,.8)); backdrop-filter:blur(2px); transition:opacity 1.6s ease; }
+  .intro.gone { opacity:0; pointer-events:none; }
+  .intro h1 { font-family:'Amiri',serif; font-weight:700; font-size:clamp(2.8rem,13vw,5rem); text-shadow:0 0 30px rgba(255,120,175,.85); }
+  .intro p { color:var(--soft); font-size:1rem; }
+  .open { margin-top:10px; padding:12px 34px; border-radius:999px; border:1px solid rgba(255,190,215,.55); background:rgba(255,120,175,.16); color:var(--ink);
+    font:700 1.05rem 'Tajawal',sans-serif; cursor:pointer; box-shadow:0 0 28px rgba(255,120,175,.35); transition:transform .2s ease, background .25s ease; }
+  .open:hover:not(:disabled) { transform:scale(1.05); background:rgba(255,120,175,.28); }
+  .open:disabled { opacity:.5; cursor:default; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button class="snd" id="snd" type="button" aria-label="الموسيقى" aria-pressed="true">🔊</button>
+<div class="love" id="love" dir="auto"></div>
+<div class="caption" id="cap" dir="auto"></div>
+<div class="hint" id="hint">اسحبي لتدوير الوردة، والمسي الوردة لتتناثر كلماتها</div>
+<button class="replay" id="replay" type="button">من البداية</button>
+<div class="intro" id="intro">
+  <h1>إلى رحمة</h1>
+  <p>وردةٌ كُتبت بآلاف الكلمات، كلها لكِ</p>
+  <button class="open" id="open" type="button" disabled>افتحيها</button>
+</div>
+
+<script>
+// ===== عدّلي النصوص من هنا =====
+const CONFIG = {
+  love: ['I love you Rahma','أحبكِ يا رحمة','Je t’aime Rahma','Te amo Rahma','Ti amo Rahma','Ich liebe dich Rahma','我爱你 Rahma','نحبّك بزاف يا رحمة','Я тебя люблю Rahma','愛してる Rahma','Seni seviyorum Rahma','Nakupenda Rahma','Σ’ αγαπώ Rahma','사랑해 Rahma'],
+  stages: [
+    { cap:'قبل أن أعرفكِ، كانت كلمات الحب تائهة في كل لغات الأرض…', dur:4600 },
+    { cap:'حتى وجدت لها جذراً واحداً.. اسمه رحمة', dur:5200, stem:true },
+    { cap:'Chaque mot que j’écris finit par te ressembler', dur:4800, petals:true },
+    { cap:'And the moment you smiled, every word bloomed', dur:8200, bloom:true },
+    { cap:'Te amo · 我爱你 · Σ’ αγαπώ · Я тебя люблю · 사랑해', dur:7200, rush:true },
+    { cap:'الحب لا لغة له، لكن كل اللغات تعرف كيف تقولها لكِ', dur:Infinity, final:true }
+  ]
+};
+// الكلمات: w = عدد التكرار، s = كلمة مميّزة بالذهبي
+const PH = [
+  {t:'I love you',w:7},{t:'Je t’aime',w:7},{t:'أحبكِ',w:7},
+  {t:'I love you Rahma',w:3,s:1},{t:'Je t’aime Rahma',w:2,s:1},{t:'أحبكِ يا رحمة',w:3,s:1},{t:'رحمة',w:3,s:1},{t:'Rahma',w:2,s:1},
+  {t:'Mon amour',w:2},{t:'Mon étoile',w:1},{t:'Pour toujours',w:1},{t:'Mon cœur est à toi',w:1},
+  {t:'My heart is yours',w:2},{t:'Forever yours',w:2},{t:'You are my home',w:1},
+  {t:'يا نور عيني',w:2},{t:'قلبي لكِ',w:2},{t:'حبيبتي',w:2},{t:'عمري كله لكِ',w:1}
+];
+const LANGS = `Te amo|Ti amo|Ich liebe dich|Eu te amo|Seni seviyorum|Я тебя люблю|Σ’ αγαπώ|愛してる|我爱你|사랑해|मुझे तुमसे प्यार है|مجھے تم سے محبت ہے|دوستت دارم|אני אוהב אותך|ผมรักคุณ|Anh yêu em|Aku cinta kamu|Saya cinta padamu|Mahal kita|Ik hou van jou|Jag älskar dig|Jeg elsker deg|Jeg elsker dig|Minä rakastan sinua|Kocham cię|Miluji tě|Ľúbim ťa|Szeretlek|Te iubesc|Обичам те|Volim te|Я тебе кохаю|Të dua|Aš tave myliu|Es tevi mīlu|Ma armastan sind|Ég elska þig|Tá grá agam duit|Dw i’n dy garu di|Tha gaol agam ort|T’estimo|Maite zaitut|Quérote|Amo te|Mi amas vin|Nakupenda|Ngiyakuthanda|Ndiyakuthanda|Ek is lief vir jou|እወድሻለሁ|Mo nifẹ rẹ|Ina son ki|Waan ku jeclahay|Ḥemmleɣ-kem|আমি তোমাকে ভালোবাসি|நான் உன்னை காதலிக்கிறேன்|నేను నిన్ను ప్రేమిస్తున్నాను|मी तुझ्यावर प्रेम करतो|ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ|હું તને પ્રેમ કરું છું|म तिमीलाई माया गर्छु|මම ඔයාට ආදරෙයි|ខ្ញុំស្រលាញ់អ្នក|ချစ်တယ်|ຂ້ອຍຮັກເຈົ້າ|Би чамд хайртай|Мен сені жақсы көремін|Seni sevaman|Səni sevirəm|Ես քեզ սիրում եմ|მიყვარხარ|Aloha au iā ʻoe|Aroha ana ahau ki a koe|Ou te alofa ia te oe|Tiako ianao|Mwen renmen ou|Inħobbok|Ech hunn dech gär|Ik hâld fan dy|Ez te hez dikim|زه تا سره مینه کوم|Munani`.split('|');
+const DIA = 'نحبّك بزاف|نحبّك برشا|بحبك|كنبغيك|أحبّج'.split('|');
+for (const x of [...LANGS, ...DIA]) PH.push({ t:x, w:1 });
+// فاتح، غامق، ذهبي، أخضر، أبيض، وردي عميق، وردي متوسط، وردي شاحب، أخضر الساق
+// 0 وردي فاتح · 1 وردي متوسط · 2 ذهبي · 3 أخضر الورق · 4 أبيض · 5 قرمزي عميق (قلب الوردة) · 6 وردي ساطع · 7 وردي شاحب (حواف) · 8 أخضر الساق · 9 قرمزي متوسط
+const TINTS = ['#ff5c92','#d92a68','#ffe29a','#6fcf6a','#fff4f8','#8f0b3d','#ee3d7c','#ff94b8','#3fae5a','#b81455'];
+
+const $ = s => document.querySelector(s);
+const cv = $('#c'), ctx = cv.getContext('2d');
+const cap = $('#cap'), love = $('#love'), hint = $('#hint'), replay = $('#replay'), intro = $('#intro'), openBtn = $('#open'), snd = $('#snd');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R = Math.random, PI = Math.PI;
+
+let W, H, dpr, U, CX, CY, P = [], stars = [], hearts = [], rush = [], pool = [], vis = [];
+let open = 0, openT = 0, started = false, ready = false, stageIdx = -1, timer = null, loveTimer = null;
+let gStart = [Infinity, Infinity, Infinity, Infinity], cam = { z:.9, y:-.9, tilt:.3, tz:.9, ty:-.9, tt:.3 };
+let auto = 0, userRot = 0, userTilt = 0, drag = false, lx = 0, ly = 0, t = 0, last = performance.now(), frameN = 0;
+
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  U = Math.min(W * .27, H * .19); CX = W / 2; CY = H * .42;
+  stars = Array.from({ length: 140 }, () => ({ x:R()*W, y:R()*H, r:R()*1.3+.3, a:R()*.6+.2, ph:R()*6.28 }));
+}
+
+// ===== صور الكلمات الجاهزة (تُرسم عند الحاجة وتُحفظ) =====
+const FONT = '700 44px Amiri, "Noto Sans", system-ui, sans-serif', SH = 80;
+function getSp(ph, i) {
+  if (ph.sp[i]) return ph.sp[i];
+  const c = document.createElement('canvas'); c.width = ph.sw; c.height = SH;
+  const g = c.getContext('2d');
+  g.font = FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = ph.rtl ? 'rtl' : 'ltr';
+  g.fillStyle = TINTS[i]; g.fillText(ph.t, ph.sw / 2, SH / 2 + 2);
+  return ph.sp[i] = c;
+}
+function buildSprites() {
+  const m = document.createElement('canvas').getContext('2d'); m.font = FONT;
+  for (const ph of PH) {
+    ph.sw = Math.ceil(m.measureText(ph.t).width) + 16; ph.rtl = /[\u0590-\u08FF]/.test(ph.t); ph.sp = []; ph.sf = Math.min(1, 300 / ph.sw);
+    for (let i = 0; i < ph.w; i++) pool.push(ph);
+  }
+}
+
+// ===== الجسيمات: بتلات + ساق + ورقتان =====
+function build() {
+  const tot = Math.round(Math.max(1700, Math.min(2800, W * H / 280)));
+  const nP = Math.round(tot * .68), nS = Math.round(tot * .12), nC = Math.round(tot * .05);
+  P = [];
+  for (let i = 0; i < tot; i++) {
+    const g = i < nP ? 0 : i < nP + nS ? 1 : i < nP + nS + nC ? 3 : 2;
+    const ph = pool[(R() * pool.length) | 0];
+    const dir = R() * 6.28, rad = 2.4 + R() * 3.6, up = R() * 2 - 1;
+    const p = {
+      g, ph, a: R() * 6.28, v: Math.pow(R(), .75), L: Math.floor(6 * Math.sqrt(R())), u: R(), w: R() * 2 - 1, li: i % 2,
+      tint: ph.s ? 2 : 0,
+      px: (ph.s ? 10.5 : 7.5) * (.8 + R() * .5), d: R() * 1800, k: .05 + R() * .04, f: 0, phs: R() * 6.28,
+      sx: Math.cos(dir) * rad, sz: Math.sin(dir) * rad, sy: -.9 + up * rad * .7
+    };
+    p.x = p.sx; p.y = p.sy; p.z = p.sz;
+    if (g === 0 && !ph.s) {
+      const th = p.a + p.L * 2.4, sp = (((th % 6.2832) + 6.2832) % 6.2832) / 6.2832;
+      const q = p.L / 5 * .5 + p.v * .35 + (Math.cos(5 * th) * .5 + .5) * .1 + sp * .05 + (R() - .5) * .12;
+      p.tint = q < .18 ? 5 : q < .34 ? 9 : q < .52 ? 1 : q < .7 ? 6 : q < .86 ? 0 : 7;
+    }
+    if (g === 1) p.tint = 8; if (g === 2) p.tint = Math.abs(p.w) < .22 ? 8 : 3;
+    if (g === 3) { p.tint = R() < .5 ? 5 : 9; p.px = 5.5 * (.8 + R() * .5); }
+    p.br = g === 0 ? .7 + .3 * p.v : 1; P.push(p);
+  }
+}
+
+const sc = t => ({ x: .1 * Math.sin(t * 2.4), y: -.08 - t * 2.65, z: .05 * Math.sin(t * 1.7) });
+const tmp = { x:0, y:0, z:0 };
+
+function formPos(p, o) {
+  if (p.g === 0) {
+    const L = p.L, v = p.v;
+    const th = p.a + L * 2.4 + o * L * .12;                    // كل طبقة تدور عن اللي قبلها (حلزون)
+    const sp = (((th % 6.2832) + 6.2832) % 6.2832) / 6.2832;   // 0..1 حول الدائرة
+    const lobe = Math.cos(5 * th);                             // 5 فصوص = حواف البتلات المتموّجة
+    // برعم مغلق
+    const rb = (.18 + .075 * L) * Math.sin(PI * (.1 + .8 * v)), yb = v * (1.15 - .05 * L);
+    // وردة متفتحة: كأس، القلب أعلى وأضيق، والطبقات الخارجية أعرض وأنزل، وحافة البتلة تنقلب للخارج
+    const Rr = .22 + .115 * L, Hr = 1 - .075 * L;
+    const ro = Rr * (.2 + .8 * Math.pow(Math.sin(PI / 2 * v), 1.4)) * (1 + .06 * lobe * v + .1 * (sp - .5) * v) * (1 + (p.u - .5) * .05);
+    const curl = Math.pow(Math.max(0, v - .78) / .22, 2) * (.04 + .012 * L);
+    const yo = -.02 + Hr * Math.pow(v, .75) - curl - .06 * sp * v + .03 * lobe * v;
+    const r = rb + (ro - rb) * o, y = yb + (yo - yb) * o;
+    tmp.x = r * Math.cos(th); tmp.z = r * Math.sin(th); tmp.y = y;
+  } else if (p.g === 1) {
+    const s = sc(p.u);
+    tmp.x = s.x + Math.cos(p.a) * .03; tmp.z = s.z + Math.sin(p.a) * .03; tmp.y = s.y;
+  } else if (p.g === 3) {
+    const r = (.03 + .12 * Math.sqrt(p.u)) * (.5 + .5 * o), a = p.a + p.v * 3;
+    tmp.x = r * Math.cos(a); tmp.z = r * Math.sin(a); tmp.y = .45 + .3 * o + .1 * p.v * (1 - p.u * .6);
+  } else {
+    const b = sc(p.li ? .68 : .42), d = p.li ? PI + .4 : .5, u = p.u;
+    const len = .8 * u, wd = .2 * Math.pow(Math.sin(PI * u), .8) * p.w;
+    tmp.x = b.x + Math.cos(d) * len - Math.sin(d) * wd; tmp.z = b.z + Math.sin(d) * len + Math.cos(d) * wd;
+    tmp.y = b.y + .3 * u - .35 * u * u;
+  }
+}
+
+// ===== المراحل =====
+function setCaption(txt) {
+  cap.classList.remove('on');
+  if (!txt) return;
+  setTimeout(() => { cap.textContent = txt; cap.classList.add('on'); }, 700);
+}
+
+function startRush() {
+  const pick = PH.filter(p => p.sw < 380);
+  rush = Array.from({ length: 12 }, (_, i) => ({
+    ph: pick[(R() * pick.length) | 0], y: H * (.16 + R() * .5), fs: 34 + R() * 34, at: i * 480, dur: 3400, dir: i % 2 ? 1 : -1, tint: i % 3 ? 4 : 2
+  }));
+}
+
+function goStage(i) {
+  clearTimeout(timer);
+  stageIdx = i;
+  const s = CONFIG.stages[i], now = performance.now();
+  setCaption(s.cap);
+  if (s.stem) { gStart[1] = now; gStart[2] = now + 1300; }
+  if (s.petals) { gStart[0] = now; gStart[3] = now + 900; }
+  openT = s.bloom || s.rush || s.final ? 1 : 0;
+  cam.tz = s.bloom ? Math.min(2.2, W * .44 / (U * .95)) : s.stem ? 1 : s.petals ? 1.15 : s.rush || s.final ? 1 : .9;
+  cam.ty = s.bloom ? .5 : s.stem ? -1.25 : s.petals ? -.4 : s.rush || s.final ? -.45 : -.9;
+  cam.tt = s.bloom ? 1.25 : s.rush || s.final ? .65 : .3;
+  if (s.rush) { startRush(); rush.t0 = now; } else if (!s.final) rush = [];
+  if (s.final) {
+    let k = 0; love.textContent = CONFIG.love[0]; love.classList.add('on');
+    loveTimer = setInterval(() => {
+      love.classList.remove('on');
+      setTimeout(() => { k = (k + 1) % CONFIG.love.length; love.textContent = CONFIG.love[k]; love.classList.add('on'); }, 800);
+    }, 3800);
+    setTimeout(() => { hint.classList.add('on'); replay.classList.add('on'); }, 3500);
+  }
+  if (isFinite(s.dur)) timer = setTimeout(() => goStage(i + 1), s.dur);
+}
+
+function reset() {
+  clearTimeout(timer); clearInterval(loveTimer);
+  love.classList.remove('on'); hint.classList.remove('on'); replay.classList.remove('on');
+  gStart = [Infinity, Infinity, Infinity, Infinity]; open = 0; openT = 0; rush = [];
+  goStage(0);
+}
+
+// ===== قلوب عند اللمس =====
+function burst(x, y) {
+  for (let i = 0; i < 7; i++) hearts.push({ x, y, vx:(R()-.5)*110, vy:-(70+R()*150), s:12+R()*18, l:1, c:['#ff5c8a','#ff8fb1','#ff3d71','#ffc2d6'][i%4] });
+}
+
+// ===== الحلقة =====
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt; frameN++;
+  const s = dt * 60;
+  ctx.clearRect(0, 0, W, H);
+
+  for (const st of stars) {
+    ctx.fillStyle = `rgba(255,255,255,${st.a * (.5 + .5 * Math.sin(t * 2 + st.ph))})`;
+    ctx.fillRect(st.x, st.y, st.r, st.r);
+  }
+
+  cam.z += (cam.tz - cam.z) * .02 * s; cam.y += (cam.ty - cam.y) * .02 * s; cam.tilt += (cam.tt - cam.tilt) * .02 * s;
+  open += (openT - open) * .011 * s;
+  if (!drag) auto += dt * (reduce ? .08 : .22);
+  const o = open * open * (3 - 2 * open);
+
+  const gl = ctx.createRadialGradient(CX, CY, 10, CX, CY, U * 2.6 * cam.z);
+  gl.addColorStop(0, `rgba(255,140,190,${.05 + .13 * o})`); gl.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+
+  const rotY = auto + userRot, rotX = Math.max(-.25, Math.min(1.5, cam.tilt + userTilt));
+  const cr = Math.cos(rotY), sr = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+  const now2 = performance.now(); let formed = 0; vis.length = 0;
+
+  for (const p of P) {
+    const act = now2 >= gStart[p.g] + p.d;
+    let k;
+    if (act) { formPos(p, o); k = p.k; tmp.x += Math.sin(t + p.phs) * .012; tmp.y += Math.cos(t * .9 + p.phs) * .012; }
+    else { tmp.x = p.sx + Math.sin(t * .4 + p.phs) * .25; tmp.y = p.sy + Math.cos(t * .35 + p.phs) * .25; tmp.z = p.sz + Math.sin(t * .3 + p.phs * 2) * .25; k = .012; }
+    p.x += (tmp.x - p.x) * k * s; p.y += (tmp.y - p.y) * k * s; p.z += (tmp.z - p.z) * k * s;
+    if (p.vx !== undefined) { p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const dm = Math.pow(.955, s); p.vx *= dm; p.vy *= dm; p.vz *= dm; }
+    p.f += ((act ? 1 : 0) - p.f) * .04 * s;
+    if (p.f > .9) formed++;
+
+    const x1 = p.x * cr - p.z * sr, z1 = p.z * cr + p.x * sr, yy = p.y - cam.y;
+    const y2 = yy * cx + z1 * sx, z2 = z1 * cx - yy * sx, d = 3.4 + z2;
+    if (d < .6) continue;
+    const pr = 3.4 / d, m = U * cam.z * pr;
+    p.sxp = CX + x1 * m; p.syp = CY - y2 * m; p.zz = z2; p.pr = pr;
+    if (p.sxp < -90 || p.sxp > W + 90 || p.syp < -90 || p.syp > H + 90) continue;
+    vis.push(p);
+  }
+  vis.sort((a, b) => b.zz - a.zz);
+
+  if (o > .02) {
+    const yy = .55 + .2 * o - cam.y, m = U * cam.z * 3.4 / (3.4 - yy * sx), gy = CY - yy * cx * m;
+    const gr = ctx.createRadialGradient(CX, gy, 2, CX, gy, U * .9 * cam.z);
+    gr.addColorStop(0, `rgba(255,214,150,${.28 * o})`); gr.addColorStop(1, 'rgba(255,214,150,0)');
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+  }
+  for (const p of vis) {
+    const px = p.px * (U / 105) * cam.z * p.pr;
+    if (px < 2.2) continue;
+    const spr = getSp(p.ph, p.tint), sc2 = px / 44 * p.ph.sf;
+    ctx.globalAlpha = Math.max(.2, Math.min(1, (p.pr - .62) * 2.2)) * (.42 + .58 * p.f) * p.br;
+    ctx.drawImage(spr, p.sxp - spr.width * sc2 / 2, p.syp - SH / 2 * sc2, spr.width * sc2, SH * sc2);
+  }
+
+  // كلمات كبيرة تعبر الشاشة (مثل اللقطة في الفيديو)
+  if (rush.length) {
+    const el = now2 - rush.t0;
+    for (const r of rush) {
+      const q = (el - r.at) / r.dur; if (q <= 0 || q >= 1) continue;
+      const spr = getSp(r.ph, r.tint), sc2 = r.fs / 44 * r.ph.sf, w = spr.width * sc2;
+      const x = r.dir > 0 ? -w + q * (W + w * 2) : W + w - q * (W + w * 2);
+      ctx.globalAlpha = Math.sin(q * PI) * .88;
+      ctx.drawImage(spr, x - w / 2, r.y - SH / 2 * sc2, w, SH * sc2);
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  hearts = hearts.filter(h => h.l > 0);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const h of hearts) {
+    h.x += h.vx * dt; h.y += h.vy * dt; h.vy *= .992; h.l -= dt * .45;
+    ctx.globalAlpha = Math.max(0, h.l); ctx.fillStyle = h.c; ctx.font = `${h.s}px serif`; ctx.fillText('♥', h.x, h.y);
+  }
+  ctx.globalAlpha = 1;
+
+  requestAnimationFrame(frame);
+}
+
+// ===== موسيقى رومانسية هادئة (تُولَّد مباشرة، بلا ملفات) =====
+let soundOn = true, ac, master, nextT = 0, step = 0;
+const CH = [[57,60,64,69],[53,57,60,65],[48,52,55,60],[55,59,62,67]]; // La min · Fa · Do · Sol
+const mf = n => 440 * Math.pow(2, (n - 69) / 12);
+function tone(t, n, dur, vol, type, atk) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = mf(n);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + atk); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+}
+function sched() {
+  if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
+  while (nextT < ac.currentTime + .5) {
+    const ch = CH[(step >> 3) % 4], k = step & 7;
+    if (k === 0) { ch.slice(0, 3).forEach(n => tone(nextT, n - 12, 4.2, .035, 'sine', 1)); tone(nextT, ch[0] - 24, 3.5, .08, 'sine', .05); }
+    tone(nextT, ch[[0, 1, 2, 3, 2, 1, 2, 1][k]] + (k === 3 ? 12 : 0), 1.3, .05, 'triangle', .015);
+    step++; nextT += .5;
+  }
+}
+function startMusic() {
+  if (ac) { ac.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  ac = new AC(); master = ac.createGain(); master.gain.value = .6;
+  const d = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain();
+  d.delayTime.value = .375; fb.gain.value = .38; wet.gain.value = .35;
+  master.connect(ac.destination); master.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(ac.destination);
+  nextT = ac.currentTime + .1; sched(); setInterval(sched, 120);
+}
+document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (soundOn) ac.resume(); });
+
+// ===== تناثر الكلمات عند الضغط على الوردة =====
+let lastScatter = 0;
+function scatter(x, y) {
+  const now = performance.now();
+  if (now - lastScatter < 1800) return;
+  let c = null, best = 60;
+  for (const p of vis) { const d = Math.hypot(p.sxp - x, p.syp - y); if (p.f > .5 && d < best) { best = d; c = p; } }
+  if (!c) return;
+  lastScatter = now;
+  const rad = Math.max(80, U * .6);
+  for (const p of vis) {
+    const d = Math.hypot(p.sxp - x, p.syp - y); if (d > rad || p.f < .3) continue;
+    const dx = p.x - c.x + (R() - .5) * .3, dy = p.y - c.y + (R() - .5) * .3, dz = p.z - c.z + (R() - .5) * .3;
+    const l = Math.hypot(dx, dy, dz) || 1, sp = (3 + R() * 5) * (1 - .5 * d / rad);
+    p.vx = dx / l * sp; p.vy = dy / l * sp; p.vz = dz / l * sp;
+  }
+}
+
+// ===== التحكم =====
+addEventListener('pointerdown', e => {
+  if (e.target.closest('button')) return;
+  drag = true; lx = e.clientX; ly = e.clientY;
+  if (started) { burst(lx, ly); scatter(lx, ly); }
+});
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  userRot += (e.clientX - lx) * .008; userTilt = Math.max(-.5, Math.min(.6, userTilt + (e.clientY - ly) * .004));
+  lx = e.clientX; ly = e.clientY;
+});
+addEventListener('pointerup', () => { drag = false; });
+addEventListener('pointercancel', () => { drag = false; });
+
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 200); });
+
+openBtn.addEventListener('click', () => {
+  if (!ready) return; started = true; intro.classList.add('gone'); snd.classList.add('on');
+  startMusic();
+  goStage(0);
+});
+snd.addEventListener('click', () => {
+  soundOn = !soundOn; snd.textContent = soundOn ? '🔊' : '🔇'; snd.setAttribute('aria-pressed', soundOn);
+  if (ac) master.gain.setTargetAtTime(soundOn ? .6 : 0, ac.currentTime, .1);
+});
+replay.addEventListener('click', reset);
+
+// ===== البداية بعد تحميل الخطوط =====
+resize();
+Promise.race([
+  Promise.all([
+    document.fonts.load('700 44px Amiri', 'رحمة أحبكِ'),
+    document.fonts.load('700 44px Amiri', 'I love you Je t’aime'),
+    document.fonts.load('700 16px Tajawal', 'افتحيها')
+  ]),
+  new Promise(r => setTimeout(r, 2500))
+]).catch(() => {}).then(() => { buildSprites(); build(); ready = true; openBtn.disabled = false; requestAnimationFrame(frame); });
+</script>
+</body>
+</html>
